@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Your Name — Signal</title>
+<title>Shehraan Rathee — Signal</title>
 <meta name="description" content="A landing page for a mind in transition: builder, creator, future doctor.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,12 +29,30 @@
   html{scroll-behavior:smooth;}
 
   body{
-    background: var(--void);
+    background: linear-gradient(120deg, var(--void), var(--void-2), var(--void));
+    background-size: 300% 300%;
+    animation: bg-shift 18s ease infinite;
     color: var(--text);
     font-family:'Inter', sans-serif;
     overflow-x:hidden;
     position:relative;
+    cursor:default;
   }
+  @keyframes bg-shift{
+    0%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+    100%{ background-position:0% 50%; }
+  }
+
+  .cursor-glow{
+    position:fixed; top:0; left:0; width:420px; height:420px; z-index:2;
+    pointer-events:none; border-radius:50%;
+    background: radial-gradient(circle, rgba(0,240,168,0.10), transparent 65%);
+    transform: translate(-50%,-50%);
+    transition: opacity 0.3s ease;
+    will-change: transform;
+  }
+  @media (hover:none){ .cursor-glow{ display:none; } }
 
   ::selection{ background: var(--pulse); color: var(--void); }
 
@@ -138,6 +156,21 @@
     background: linear-gradient(120deg, var(--text) 40%, var(--dim) 100%);
     -webkit-background-clip:text; background-clip:text; color:transparent;
   }
+  .hero h1 .char{
+    display:inline-block;
+    opacity:0; transform: translateY(0.6em) rotate(6deg);
+    animation: char-rise 0.8s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .hero h1 .char.space{ width:0.3em; }
+  @keyframes char-rise{
+    to{ opacity:1; transform:translateY(0) rotate(0deg); }
+  }
+  .hero h1:hover .char{
+    animation: char-wobble 0.6s ease;
+  }
+  @keyframes char-wobble{
+    30%{ transform: translateY(-0.08em); }
+  }
 
   .hero .tagline{
     margin-top:28px; max-width:520px;
@@ -153,7 +186,9 @@
     border:1px solid rgba(255,255,255,0.15);
     color:var(--dim);
     background: rgba(255,255,255,0.03);
+    transition: transform 0.2s ease-out, border-color 0.3s ease;
   }
+  .hero .role-tag:hover{ border-color:var(--volt); }
 
   /* SECTION SHARED */
   section{
@@ -210,7 +245,8 @@
     border:1px solid rgba(255,255,255,0.14);
     background:rgba(255,255,255,0.03);
     opacity:0; transform:translateY(16px) scale(0.95);
-    transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.3s ease, background 0.3s ease;
+    transition: opacity 0.5s ease, transform 0.35s cubic-bezier(.34,1.56,.64,1), border-color 0.3s ease, background 0.3s ease;
+    position:relative;
   }
   .in-view .chip{ opacity:1; transform:translateY(0) scale(1); }
   .chip:hover{ border-color:var(--volt); background:rgba(0,240,168,0.08); cursor:default; }
@@ -227,6 +263,9 @@
     opacity:0; transform:translateY(30px);
     transition: opacity 0.7s ease, transform 0.7s ease, border-color 0.3s ease;
     position:relative; overflow:hidden;
+    transform-style: preserve-3d;
+    perspective: 800px;
+    will-change: transform;
   }
   .in-view .card{ opacity:1; transform:translateY(0); }
   .card:nth-child(2){ transition-delay:0.1s; }
@@ -280,9 +319,19 @@
     padding:14px 24px; border-radius:14px; text-decoration:none;
     border:1px solid rgba(255,255,255,0.14);
     font-size:14px; display:flex; align-items:center; gap:10px;
-    transition: border-color 0.3s ease, transform 0.3s ease, background 0.3s ease;
+    transition: border-color 0.3s ease, transform 0.25s cubic-bezier(.34,1.56,.64,1), background 0.3s ease;
   }
-  .links a:hover{ border-color:var(--volt); transform:translateY(-2px); background:rgba(0,240,168,0.06); }
+  .links a:hover{ border-color:var(--volt); background:rgba(0,240,168,0.06); }
+
+  .ripple{
+    position:absolute; border-radius:50%; pointer-events:none;
+    background: rgba(255,255,255,0.35);
+    width:8px; height:8px; margin-left:-4px; margin-top:-4px;
+    animation: ripple-out 0.65s ease-out forwards;
+  }
+  @keyframes ripple-out{
+    to{ width:220px; height:220px; margin-left:-110px; margin-top:-110px; opacity:0; }
+  }
 
   footer{
     text-align:center; padding:60px 8vw 48px; color:var(--dim-2); font-size:12px;
@@ -302,6 +351,7 @@
     <div class="blob b3"></div>
   </div>
   <div class="grain"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
   <div class="rail" id="rail"></div>
 
   <div class="status">
@@ -317,10 +367,16 @@
   <!-- ============ HERO ============ -->
   <header class="hero">
     <svg class="hero-line" viewBox="0 0 1000 140" preserveAspectRatio="none">
-      <path d="M0,70 L120,70 L150,70 L170,20 L190,120 L210,70 L260,70 L290,70 L310,40 L330,100 L350,70 L420,70 L460,70 L480,10 L500,130 L520,70 L600,70 L640,70 L660,45 L680,95 L700,70 L780,70 L820,70 L840,25 L860,115 L880,70 L1000,70"/>
+      <path id="heroPath" d="M0,70 L120,70 L150,70 L170,20 L190,120 L210,70 L260,70 L290,70 L310,40 L330,100 L350,70 L420,70 L460,70 L480,10 L500,130 L520,70 L600,70 L640,70 L660,45 L680,95 L700,70 L780,70 L820,70 L840,25 L860,115 L880,70 L1000,70"/>
+      <circle r="5" fill="var(--pulse)" opacity="0">
+        <animateMotion dur="3.6s" repeatCount="indefinite" begin="3.4s" rotate="auto">
+          <mpath href="#heroPath"/>
+        </animateMotion>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.9;1" dur="3.6s" repeatCount="indefinite" begin="3.4s"/>
+      </circle>
     </svg>
 
-    <h1>YOUR<br>NAME</h1>
+    <h1 id="heroName" aria-label="Shehraan Rathee">SHEHRAAN<br>RATHEE</h1>
     <p class="tagline">Right now, I'm <b>a lot of things at once</b> — a builder, a designer, a person who can't stop starting projects. Somewhere down the line, that signal resolves into one word: <b>doctor</b>.</p>
     <span class="role-tag mono">status: in transition</span>
   </header>
@@ -329,7 +385,11 @@
   <main>
     <section id="now" class="observe">
       <svg class="mini-line" viewBox="0 0 340 48" preserveAspectRatio="none">
-        <path d="M0,24 L60,24 L80,10 L100,38 L120,24 L340,24"/>
+        <path id="path01" d="M0,24 L60,24 L80,10 L100,38 L120,24 L340,24"/>
+        <circle r="4" fill="var(--volt)" opacity="0" class="travel-dot" data-delay="1.6s">
+          <animateMotion dur="2.6s" repeatCount="indefinite" begin="indefinite"><mpath href="#path01"/></animateMotion>
+          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.9;1" dur="2.6s" repeatCount="indefinite" begin="indefinite"/>
+        </circle>
       </svg>
       <div class="section-head">
         <span class="tag mono">trace 01</span>
@@ -350,7 +410,11 @@
     <!-- ============ BUILDING ============ -->
     <section id="building" class="observe">
       <svg class="mini-line" viewBox="0 0 340 48" preserveAspectRatio="none">
-        <path d="M0,24 L40,24 L55,5 L70,40 L85,24 L110,24 L125,12 L140,36 L155,24 L340,24"/>
+        <path id="path02" d="M0,24 L40,24 L55,5 L70,40 L85,24 L110,24 L125,12 L140,36 L155,24 L340,24"/>
+        <circle r="4" fill="var(--pulse)" opacity="0" class="travel-dot">
+          <animateMotion dur="2.6s" repeatCount="indefinite" begin="indefinite"><mpath href="#path02"/></animateMotion>
+          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.9;1" dur="2.6s" repeatCount="indefinite" begin="indefinite"/>
+        </circle>
       </svg>
       <div class="section-head">
         <span class="tag mono">trace 02</span>
@@ -378,7 +442,11 @@
     <!-- ============ BECOMING ============ -->
     <section id="becoming" class="observe">
       <svg class="mini-line" viewBox="0 0 340 48" preserveAspectRatio="none">
-        <path d="M0,24 L100,24 L120,24 L135,2 L150,46 L165,24 L340,24"/>
+        <path id="path03" d="M0,24 L100,24 L120,24 L135,2 L150,46 L165,24 L340,24"/>
+        <circle r="4" fill="var(--amber)" opacity="0" class="travel-dot">
+          <animateMotion dur="2.2s" repeatCount="indefinite" begin="indefinite"><mpath href="#path03"/></animateMotion>
+          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.9;1" dur="2.2s" repeatCount="indefinite" begin="indefinite"/>
+        </circle>
       </svg>
       <div class="section-head">
         <span class="tag mono">trace 03</span>
@@ -393,7 +461,11 @@
     <!-- ============ CONNECT ============ -->
     <section id="connect" class="observe">
       <svg class="mini-line" viewBox="0 0 340 48" preserveAspectRatio="none">
-        <path d="M0,24 L340,24"/>
+        <path id="path04" d="M0,24 L340,24"/>
+        <circle r="4" fill="var(--dim)" opacity="0" class="travel-dot">
+          <animateMotion dur="3s" repeatCount="indefinite" begin="indefinite"><mpath href="#path04"/></animateMotion>
+          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.9;1" dur="3s" repeatCount="indefinite" begin="indefinite"/>
+        </circle>
       </svg>
       <div class="section-head">
         <span class="tag mono">trace 04</span>
@@ -413,6 +485,8 @@
   </footer>
 
   <script>
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     // scroll progress rail
     const rail = document.getElementById('rail');
     window.addEventListener('scroll', () => {
@@ -421,22 +495,92 @@
       rail.style.width = scrolled + '%';
     });
 
-    // reveal-on-scroll
+    // hero name letter-by-letter reveal
+    const heroName = document.getElementById('heroName');
+    if (heroName){
+      const raw = heroName.innerHTML; // "SHEHRAAN<br>RATHEE"
+      const lines = raw.split('<br>');
+      let delay = 0;
+      heroName.innerHTML = lines.map(line => {
+        const chars = line.split('').map(ch => {
+          const span = ch === ' '
+            ? `<span class="char space">&nbsp;</span>`
+            : `<span class="char" style="animation-delay:${delay}s">${ch}</span>`;
+          delay += 0.045;
+          return span;
+        }).join('');
+        return chars;
+      }).join('<br>');
+    }
+
+    // reveal-on-scroll + trigger SVG travel dots
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting){
           entry.target.classList.add('in-view');
+          if (!reduceMotion){
+            entry.target.querySelectorAll('animateMotion, animate').forEach(el => {
+              try { el.beginElement(); } catch(e) {}
+            });
+          }
         }
       });
     }, { threshold: 0.2 });
     document.querySelectorAll('.observe').forEach(el => observer.observe(el));
 
-    // card cursor glow
+    // custom cursor glow (desktop only)
+    const glow = document.getElementById('cursorGlow');
+    if (glow && !reduceMotion){
+      window.addEventListener('mousemove', (e) => {
+        glow.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%,-50%)`;
+      });
+    }
+
+    // card 3D tilt + cursor glow
     document.querySelectorAll('.card').forEach(card => {
       card.addEventListener('mousemove', (e) => {
         const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-        card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mx', x + 'px');
+        card.style.setProperty('--my', y + 'px');
+        if (!reduceMotion){
+          const rx = ((y / rect.height) - 0.5) * -10;
+          const ry = ((x / rect.width) - 0.5) * 10;
+          card.style.transform = `translateY(-4px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        }
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    // magnetic hover for chips, links, role tag
+    document.querySelectorAll('.chip, .links a, .role-tag').forEach(el => {
+      el.addEventListener('mousemove', (e) => {
+        if (reduceMotion) return;
+        const rect = el.getBoundingClientRect();
+        const mx = (e.clientX - rect.left - rect.width / 2) * 0.25;
+        const my = (e.clientY - rect.top - rect.height / 2) * 0.35;
+        el.style.transform = `translate(${mx}px, ${my}px)`;
+      });
+      el.addEventListener('mouseleave', () => {
+        el.style.transform = '';
+      });
+    });
+
+    // click ripple on chips + links
+    document.querySelectorAll('.chip, .links a').forEach(el => {
+      el.style.position = el.style.position || 'relative';
+      el.style.overflow = 'hidden';
+      el.addEventListener('click', (e) => {
+        const rect = el.getBoundingClientRect();
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        ripple.style.left = (e.clientX - rect.left) + 'px';
+        ripple.style.top = (e.clientY - rect.top) + 'px';
+        el.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 650);
       });
     });
   </script>
