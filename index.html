@@ -18,6 +18,7 @@
     --text: #f7f3ff;
     --dim: #b7a9d9;
     --dim-2: #7a6a9e;
+    --warmth: 0;
   }
 
   *{margin:0;padding:0;box-sizing:border-box;}
@@ -37,6 +38,12 @@
     overflow-x:hidden;
     position:relative;
     cursor:default;
+  }
+  body::after{
+    content:'';
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background: radial-gradient(circle at 50% 30%, rgba(255,182,39,calc(var(--warmth) * 0.16)), transparent 60%);
+    transition: background 0.2s linear;
   }
   @keyframes bg-shift{
     0%{ background-position:0% 50%; }
@@ -76,11 +83,18 @@
   .blob{
     position:absolute; border-radius:50%; filter:blur(90px); opacity:0.35;
     mix-blend-mode: screen;
+    will-change: transform;
+  }
+  .blob-inner{
+    position:absolute; inset:0; border-radius:50%;
     animation: drift 22s ease-in-out infinite;
   }
-  .blob.b1{ width:38vw; height:38vw; background:var(--pulse); top:-8%; left:-8%; animation-duration:26s; }
-  .blob.b2{ width:32vw; height:32vw; background:var(--volt); top:35%; right:-10%; animation-duration:30s; animation-delay:-6s; }
-  .blob.b3{ width:28vw; height:28vw; background:var(--amber); bottom:-6%; left:20%; animation-duration:24s; animation-delay:-12s; }
+  .blob.b1{ width:38vw; height:38vw; top:-8%; left:-8%; }
+  .blob.b1 .blob-inner{ background:var(--pulse); animation-duration:26s; }
+  .blob.b2{ width:32vw; height:32vw; top:35%; right:-10%; }
+  .blob.b2 .blob-inner{ background:var(--volt); animation-duration:30s; animation-delay:-6s; }
+  .blob.b3{ width:28vw; height:28vw; bottom:-6%; left:20%; }
+  .blob.b3 .blob-inner{ background:var(--amber); animation-duration:24s; animation-delay:-12s; }
 
   @keyframes drift{
     0%,100%{ transform: translate(0,0) scale(1); }
@@ -131,6 +145,15 @@
     position:relative;
   }
 
+  .webgl-hero{
+    position:absolute; inset:0; width:100%; height:100%;
+    z-index:0; display:block;
+  }
+
+  .hero-line, .hero h1, .hero .tagline, .hero .role-tag{
+    position:relative; z-index:1;
+  }
+
   .hero-line{
     width:100%; height:140px; margin-bottom:-40px;
   }
@@ -153,13 +176,13 @@
     font-size: clamp(3.2rem, 12vw, 9rem);
     line-height:0.92;
     letter-spacing:-0.02em;
-    background: linear-gradient(120deg, var(--text) 40%, var(--dim) 100%);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
+    color: var(--text);
   }
   .hero h1 .char{
     display:inline-block;
     opacity:0; transform: translateY(0.6em) rotate(6deg);
     animation: char-rise 0.8s cubic-bezier(.2,.8,.2,1) forwards;
+    text-shadow: 0 0 24px rgba(0,240,168,0.35), 0 0 60px rgba(255,59,110,0.18);
   }
   .hero h1 .char.space{ width:0.3em; }
   @keyframes char-rise{
@@ -200,10 +223,11 @@
 
   .section-head{
     display:flex; align-items:baseline; gap:16px; margin-bottom:56px;
-    opacity:0; transform:translateY(24px);
-    transition: opacity 0.8s ease, transform 0.8s ease;
+    opacity:0; transform:translateY(60px) scale(0.94);
+    filter: blur(6px);
+    transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1), filter 1s ease;
   }
-  .in-view .section-head{ opacity:1; transform:translateY(0); }
+  .in-view .section-head{ opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
 
   .section-head .tag{
     font-size:11px; color:var(--dim-2);
@@ -232,10 +256,11 @@
   .now-copy{
     font-size:clamp(1.05rem, 1.6vw, 1.3rem);
     color:var(--dim); max-width:640px; line-height:1.6;
-    opacity:0; transform:translateY(20px);
-    transition: opacity 0.8s ease 0.15s, transform 0.8s ease 0.15s;
+    opacity:0; transform:translateY(40px);
+    filter: blur(4px);
+    transition: opacity 0.9s ease 0.15s, transform 0.9s cubic-bezier(.16,1,.3,1) 0.15s, filter 0.9s ease 0.15s;
   }
-  .in-view .now-copy{ opacity:1; transform:translateY(0); }
+  .in-view .now-copy{ opacity:1; transform:translateY(0); filter:blur(0); }
 
   .tag-cloud{
     display:flex; flex-wrap:wrap; gap:12px; margin-top:40px;
@@ -244,11 +269,11 @@
     padding:10px 18px; border-radius:100px; font-size:14px;
     border:1px solid rgba(255,255,255,0.14);
     background:rgba(255,255,255,0.03);
-    opacity:0; transform:translateY(16px) scale(0.95);
-    transition: opacity 0.5s ease, transform 0.35s cubic-bezier(.34,1.56,.64,1), border-color 0.3s ease, background 0.3s ease;
+    opacity:0; transform:translateY(30px) scale(0.8) rotate(-4deg);
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.34,1.56,.64,1), border-color 0.3s ease, background 0.3s ease;
     position:relative;
   }
-  .in-view .chip{ opacity:1; transform:translateY(0) scale(1); }
+  .in-view .chip{ opacity:1; transform:translateY(0) scale(1) rotate(0deg); }
   .chip:hover{ border-color:var(--volt); background:rgba(0,240,168,0.08); cursor:default; }
 
   /* BUILDING */
@@ -260,16 +285,14 @@
     padding:32px 28px; border-radius:20px;
     border:1px solid rgba(255,255,255,0.1);
     background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
-    opacity:0; transform:translateY(30px);
-    transition: opacity 0.7s ease, transform 0.7s ease, border-color 0.3s ease;
+    opacity:0; transform:translateY(70px) scale(0.9);
+    transition: opacity 0.8s cubic-bezier(.16,1,.3,1), transform 0.8s cubic-bezier(.16,1,.3,1), border-color 0.3s ease;
     position:relative; overflow:hidden;
     transform-style: preserve-3d;
     perspective: 800px;
     will-change: transform;
   }
-  .in-view .card{ opacity:1; transform:translateY(0); }
-  .card:nth-child(2){ transition-delay:0.1s; }
-  .card:nth-child(3){ transition-delay:0.2s; }
+  .in-view .card{ opacity:1; transform:translateY(0) scale(1); }
   .card::before{
     content:''; position:absolute; inset:0;
     background: radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(255,59,110,0.15), transparent 60%);
@@ -296,10 +319,11 @@
   .becoming-copy{
     font-size:clamp(1.1rem, 1.8vw, 1.5rem);
     max-width:680px; line-height:1.6; color:var(--text);
-    opacity:0; transform:translateY(20px);
-    transition: opacity 0.8s ease 0.15s, transform 0.8s ease 0.15s;
+    opacity:0; transform:translateY(40px) scale(0.97);
+    filter: blur(4px);
+    transition: opacity 0.9s ease 0.15s, transform 0.9s cubic-bezier(.16,1,.3,1) 0.15s, filter 0.9s ease 0.15s;
   }
-  .in-view .becoming-copy{ opacity:1; transform:translateY(0); }
+  .in-view .becoming-copy{ opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
   .becoming-copy b{
     color:var(--amber); font-weight:600;
   }
@@ -346,9 +370,9 @@
 <body>
 
   <div class="blob-field">
-    <div class="blob b1"></div>
-    <div class="blob b2"></div>
-    <div class="blob b3"></div>
+    <div class="blob b1"><div class="blob-inner"></div></div>
+    <div class="blob b2"><div class="blob-inner"></div></div>
+    <div class="blob b3"><div class="blob-inner"></div></div>
   </div>
   <div class="grain"></div>
   <div class="cursor-glow" id="cursorGlow"></div>
@@ -366,6 +390,7 @@
 
   <!-- ============ HERO ============ -->
   <header class="hero">
+    <canvas id="webgl-hero" class="webgl-hero"></canvas>
     <svg class="hero-line" viewBox="0 0 1000 140" preserveAspectRatio="none">
       <path id="heroPath" d="M0,70 L120,70 L150,70 L170,20 L190,120 L210,70 L260,70 L290,70 L310,40 L330,100 L350,70 L420,70 L460,70 L480,10 L500,130 L520,70 L600,70 L640,70 L660,45 L680,95 L700,70 L780,70 L820,70 L840,25 L860,115 L880,70 L1000,70"/>
       <circle r="5" fill="var(--pulse)" opacity="0">
@@ -386,9 +411,9 @@
     <section id="now" class="observe">
       <svg class="mini-line" viewBox="0 0 340 48" preserveAspectRatio="none">
         <path id="path01" d="M0,24 L60,24 L80,10 L100,38 L120,24 L340,24"/>
-        <circle r="4" fill="var(--volt)" opacity="0" class="travel-dot" data-delay="1.6s">
-          <animateMotion dur="2.6s" repeatCount="indefinite" begin="indefinite"><mpath href="#path01"/></animateMotion>
-          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.9;1" dur="2.6s" repeatCount="indefinite" begin="indefinite"/>
+        <circle r="4" fill="var(--volt)" opacity="0" class="travel-dot">
+          <animateMotion dur="2.6s" repeatCount="indefinite" begin="0.4s"><mpath href="#path01"/></animateMotion>
+          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.9;1" dur="2.6s" repeatCount="indefinite" begin="0.4s"/>
         </circle>
       </svg>
       <div class="section-head">
@@ -412,8 +437,8 @@
       <svg class="mini-line" viewBox="0 0 340 48" preserveAspectRatio="none">
         <path id="path02" d="M0,24 L40,24 L55,5 L70,40 L85,24 L110,24 L125,12 L140,36 L155,24 L340,24"/>
         <circle r="4" fill="var(--pulse)" opacity="0" class="travel-dot">
-          <animateMotion dur="2.6s" repeatCount="indefinite" begin="indefinite"><mpath href="#path02"/></animateMotion>
-          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.9;1" dur="2.6s" repeatCount="indefinite" begin="indefinite"/>
+          <animateMotion dur="2.6s" repeatCount="indefinite" begin="0.9s"><mpath href="#path02"/></animateMotion>
+          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.9;1" dur="2.6s" repeatCount="indefinite" begin="0.9s"/>
         </circle>
       </svg>
       <div class="section-head">
@@ -444,8 +469,8 @@
       <svg class="mini-line" viewBox="0 0 340 48" preserveAspectRatio="none">
         <path id="path03" d="M0,24 L100,24 L120,24 L135,2 L150,46 L165,24 L340,24"/>
         <circle r="4" fill="var(--amber)" opacity="0" class="travel-dot">
-          <animateMotion dur="2.2s" repeatCount="indefinite" begin="indefinite"><mpath href="#path03"/></animateMotion>
-          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.9;1" dur="2.2s" repeatCount="indefinite" begin="indefinite"/>
+          <animateMotion dur="2.2s" repeatCount="indefinite" begin="1.4s"><mpath href="#path03"/></animateMotion>
+          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.9;1" dur="2.2s" repeatCount="indefinite" begin="1.4s"/>
         </circle>
       </svg>
       <div class="section-head">
@@ -463,8 +488,8 @@
       <svg class="mini-line" viewBox="0 0 340 48" preserveAspectRatio="none">
         <path id="path04" d="M0,24 L340,24"/>
         <circle r="4" fill="var(--dim)" opacity="0" class="travel-dot">
-          <animateMotion dur="3s" repeatCount="indefinite" begin="indefinite"><mpath href="#path04"/></animateMotion>
-          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.9;1" dur="3s" repeatCount="indefinite" begin="indefinite"/>
+          <animateMotion dur="3s" repeatCount="indefinite" begin="1.9s"><mpath href="#path04"/></animateMotion>
+          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.9;1" dur="3s" repeatCount="indefinite" begin="1.9s"/>
         </circle>
       </svg>
       <div class="section-head">
@@ -513,20 +538,50 @@
       }).join('<br>');
     }
 
-    // reveal-on-scroll + trigger SVG travel dots
+    // reveal-on-scroll
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting){
           entry.target.classList.add('in-view');
-          if (!reduceMotion){
-            entry.target.querySelectorAll('animateMotion, animate').forEach(el => {
-              try { el.beginElement(); } catch(e) {}
-            });
-          }
         }
       });
-    }, { threshold: 0.2 });
+    }, { threshold: 0.15 });
     document.querySelectorAll('.observe').forEach(el => observer.observe(el));
+
+    // stagger chip + card entrances
+    document.querySelectorAll('.tag-cloud').forEach(cloud => {
+      [...cloud.children].forEach((chip, i) => {
+        chip.style.transitionDelay = (i * 0.07) + 's';
+      });
+    });
+    document.querySelectorAll('.grid').forEach(grid => {
+      [...grid.children].forEach((card, i) => {
+        card.style.transitionDelay = (i * 0.12) + 's';
+      });
+    });
+
+    // background warms up as you scroll from "Now" toward "Becoming"
+    const becomingEl = document.getElementById('becoming');
+    const nowEl = document.getElementById('now');
+    function updateWarmth(){
+      if (!becomingEl || !nowEl) return;
+      const start = nowEl.offsetTop;
+      const end = becomingEl.offsetTop + becomingEl.offsetHeight * 0.5;
+      const t = Math.min(1, Math.max(0, (window.scrollY - start) / (end - start)));
+      document.documentElement.style.setProperty('--warmth', t.toFixed(3));
+    }
+    window.addEventListener('scroll', updateWarmth, { passive: true });
+    updateWarmth();
+
+    // parallax on ambient blobs
+    const blobs = document.querySelectorAll('.blob');
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      blobs.forEach((b, i) => {
+        const speed = 0.08 + i * 0.05;
+        b.style.transform = `translateY(${y * speed}px)`;
+      });
+    }, { passive: true });
 
     // custom cursor glow (desktop only)
     const glow = document.getElementById('cursorGlow');
@@ -583,6 +638,113 @@
         setTimeout(() => ripple.remove(), 650);
       });
     });
+  </script>
+  <script type="module">
+    // Three.js signal-ring field, sitting behind the hero name.
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+    (function(){
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.getElementById('webgl-hero');
+      if (!canvas || reduceMotion) return;
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      } catch (e) { return; } // no WebGL — canvas just stays empty, page unaffected
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
+      camera.position.set(0, 2, 46);
+
+      const palette = [0xff3b6e, 0x00f0a8, 0xffb627]; // pulse, volt, amber
+      const group = new THREE.Group();
+      const rings = [];
+
+      const RING_COUNT = 3;
+      for (let i = 0; i < RING_COUNT; i++) {
+        const radius = 13 + i * 7;
+        const amp = 2.6 + i * 0.7;
+        const freq = 5 + i * 2;
+        const segments = 140;
+        const positions = [];
+        for (let s = 0; s <= segments; s++) {
+          const theta = (s / segments) * Math.PI * 2;
+          const wave = Math.sin(theta * freq + i * 1.3) * amp * (0.3 + 0.7 * Math.abs(Math.sin(theta * 2 + i)));
+          positions.push(Math.cos(theta) * radius, wave, Math.sin(theta) * radius);
+        }
+
+        const lineGeo = new THREE.BufferGeometry();
+        lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        const lineMat = new THREE.LineBasicMaterial({ color: palette[i], transparent: true, opacity: 0.32 + i * 0.06 });
+        const line = new THREE.LineLoop(lineGeo, lineMat);
+        line.rotation.x = 0.3 + i * 0.15;
+        group.add(line);
+
+        const nodePositions = [];
+        for (let s = 0; s < segments; s += 7) {
+          nodePositions.push(positions[s * 3], positions[s * 3 + 1], positions[s * 3 + 2]);
+        }
+        const nodeGeo = new THREE.BufferGeometry();
+        nodeGeo.setAttribute('position', new THREE.Float32BufferAttribute(nodePositions, 3));
+        const nodeMat = new THREE.PointsMaterial({
+          color: palette[i], size: 0.9, transparent: true, opacity: 0.9,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const points = new THREE.Points(nodeGeo, nodeMat);
+        points.rotation.x = line.rotation.x;
+        group.add(points);
+
+        rings.push({ line, points });
+      }
+
+      scene.add(group);
+
+      function resize(){
+        const w = canvas.clientWidth || window.innerWidth;
+        const h = canvas.clientHeight || window.innerHeight;
+        renderer.setSize(w, h, false);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth) - 0.5;
+        mouseY = (e.clientY / window.innerHeight) - 0.5;
+      });
+
+      let raf = null;
+      function animate(t){
+        group.rotation.y += 0.0016;
+        rings.forEach((r, i) => {
+          const wobble = Math.sin(t * 0.00012 + i) * 0.15;
+          r.line.rotation.z = wobble;
+          r.points.rotation.z = wobble;
+        });
+        camera.position.x += (mouseX * 6 - camera.position.x) * 0.02;
+        camera.position.y += (2 - mouseY * 4 - camera.position.y) * 0.02;
+        camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera);
+        raf = requestAnimationFrame(animate);
+      }
+      raf = requestAnimationFrame(animate);
+
+      // pause rendering when the hero scrolls out of view
+      const heroEl = document.querySelector('.hero');
+      if (heroEl){
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting){ if (!raf) raf = requestAnimationFrame(animate); }
+            else if (raf){ cancelAnimationFrame(raf); raf = null; }
+          });
+        }, { threshold: 0 });
+        io.observe(heroEl);
+      }
+    })();
   </script>
 
 </body>
